@@ -31,6 +31,10 @@ $(function(){
         $menuMobile.toggleClass('menu-mobile--opened');
         $hamburgerMenu.toggleClass('hamburger-menu__opened');
 
+        // Reset timeline to avoid stacking animations on repeated toggles
+        menuMobileTl.clear();
+        menuMobileTl = new TimelineMax();
+
         if (parseInt($('.menu-mobile--opened').length) === 1 ){
             menuMobileTl.to($menuMobile,0.5,{height:'100vh', display:'block'})
                         .set($menuMobile,{height:'calc(100vh - 74px)'})
@@ -76,7 +80,14 @@ $(function(){
       var $getSelectedColorClass = 'selected-' + $(this).attr('id');
         $($contentItem).siblings().hide();
         $($contentItem).show();
-        $(this).siblings().removeClass();
+        // Only remove previously applied selected-* classes; do not wipe all classes
+        $(this).siblings().removeClass(function(index, className){
+          return (className && className.match(/\bselected-\S+/g) || []).join(' ');
+        });
+        // Ensure this element doesn't accumulate multiple selected-* classes
+        $(this).removeClass(function(index, className){
+          return (className && className.match(/\bselected-\S+/g) || []).join(' ');
+        });
         $(this).addClass($getSelectedColorClass);
 
 
